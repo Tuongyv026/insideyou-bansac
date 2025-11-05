@@ -1,0 +1,53 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Trắc nghiệm khủng hoảng</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="header"><div class="brand"><img src="mascot.png" class="mascot"><div class="title"><h1>Trắc nghiệm: Bạn có khủng hoảng?</h1><p>20 câu — chọn 1 đến 5</p></div></div></header>
+<main class="container"><article class="panel"><p class="muted">Hướng dẫn: Chọn từ 1 (không) đến 5 (rất nhiều). Sau khi nộp, bạn nhận được mức độ và khuyến nghị.</p>
+<form id="formC"><div class="quiz-grid" id="cq"></div><div style="margin-top:12px;"><button type="button" id="submitC" class="btn">Nộp bài</button> <button type="button" id="resetC" class="btn ghost">Đặt lại</button></div></form>
+<div id="cres" class="panel" style="display:none;margin-top:12px;"></div>
+<a class="back-home" href="index.html">← Quay lại trang chủ</a></article></main>
+<script>
+const cqs = [
+'Tôi cảm thấy mất định hướng về mục tiêu cuộc đời.',
+'Tôi thường cảm thấy trống rỗng hoặc không thấy ý nghĩa.',
+'Tôi hay nghi ngờ về bản thân.',
+'Tôi thấy khó khăn khi quyết định.',
+'Tôi thường so sánh mình với người khác.',
+'Tôi tránh giao tiếp vì sợ bị đánh giá.',
+'Tôi mất hứng thú với những hoạt động từng thích.',
+'Tôi cảm thấy lo âu khi nghĩ về tương lai.',
+'Tôi hay thay đổi sở thích một cách thất thường.',
+'Tôi cảm thấy cô đơn ngay cả khi ở giữa người khác.',
+'Tôi có cảm giác muốn rút lui khỏi trách nhiệm.',
+'Tôi khó chịu khi vai trò của mình thay đổi.',
+'Tôi cảm thấy mình không có điểm mạnh rõ ràng.',
+'Tôi hay bị ám ảnh bởi hình ảnh bản thân trên mạng xã hội.',
+'Tôi cảm thấy mâu thuẫn giữa mong muốn của mình và mong muốn của bố mẹ.',
+'Tôi có những suy nghĩ tự hạ giá trị bản thân.',
+'Tôi mất ngủ hoặc ăn không ngon do nghĩ nhiều về bản thân.',
+'Tôi có ý nghĩ bỏ học/ công việc (không chỉ tức thời).',
+'Tôi cảm thấy không thể tin tưởng vào cảm xúc của chính mình.',
+'Tôi muốn hoàn toàn khác biệt nhưng không biết bắt đầu.'
+];
+const cqdiv = document.getElementById('cq');
+cqs.forEach((q,i)=>{
+  const d=document.createElement('div'); d.className='q-item'; d.innerHTML=`<label><strong>${i+1}.</strong> ${q}</label><div class="options" id="co${i}"></div>`;
+  cqdiv.appendChild(d);
+  const opts = d.querySelector(`#co${i}`);
+  for(let v=1;v<=5;v++){
+    const b=document.createElement('div'); b.className='opt'; b.textContent=v; b.dataset.val=v; b.addEventListener('click', ()=>{ opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); });
+    opts.appendChild(b);
+  }
+});
+document.getElementById('submitC').addEventListener('click', ()=>{
+  const answers=[]; for(let i=0;i<cqs.length;i++){ const s=document.querySelector(`#co${i} .opt.selected`); if(!s){ alert('Vui lòng trả lời hết câu hỏi.'); return; } answers.push(parseInt(s.dataset.val)); }
+  const total = answers.reduce((a,b)=>a+b,0); let level=''; if(total<=34) level='Rất nhẹ'; else if(total<=54) level='Nhẹ'; else if(total<=74) level='Trung bình'; else level='Cao';
+  const clusters={'Mất định hướng':[0,1,2,3],'Lo sợ xã hội':[4,5,9,13],'Rút lui':[6,10,11,17,18],'Mâu thuẫn':[14,15,19,8],'Bất ổn':[7,12,16]};
+  const scores={}; Object.entries(clusters).forEach(([k,idxs])=> scores[k]=idxs.reduce((s,i)=>s+answers[i],0));
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  let html=`<h3>Kết quả</h3>`;
+  html += `<p>Điểm tổng: ${total} / 100 — <strong>${level}</strong></p><h4>Yếu tố chính</h4><ol>`;
+  sorted.slice(0,3).forEach(s=> html+=`<li><strong>${s[0]}</strong> — chỉ số ${s[1]}</li>`);
+  html += `</ol><h4>Khuyến nghị</h4><p>Trong trường hợp mức độ trung bình hoặc cao, xem xét trao đổi với cố vấn trường hoặc chuyên gia tâm lý.</p><p class="muted">Ghi chú: công cụ sàng lọc tham khảo.</p>`;
+  const cres = document.getElementById('cres'); cres.innerHTML=html; cres.style.display='block'; cres.scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('resetC').addEventListener('click', ()=>{ document.querySelectorAll('#cq .opt.selected').forEach(e=>e.classList.remove('selected')); document.getElementById('cres').style.display='none'; });
+</script></body></html>

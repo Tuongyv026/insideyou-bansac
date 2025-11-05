@@ -1,0 +1,77 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Trắc nghiệm khám phá bản sắc</title><link rel="stylesheet" href="styles.css"></head><body>
+<header class="header"><div class="brand"><img src="mascot.png" class="mascot"><div class="title"><h1>Trắc nghiệm: Khám phá bản sắc</h1><p>20 câu — chọn 1 đến 5</p></div></div></header>
+<main class="container"><article class="panel"><p class="muted">Hướng dẫn: Chọn số từ 1 (rất không phù hợp) đến 5 (rất phù hợp).</p><form id="quizForm"><div class="quiz-grid" id="qgrid"></div><div style="margin-top:12px;"><button type="button" id="submit" class="btn">Nộp bài</button> <button type="button" id="reset" class="btn ghost">Đặt lại</button></div></form><div id="result" class="panel" style="display:none; margin-top:16px;"></div><a class="back-home" href="index.html">← Quay lại trang chủ</a></article></main>
+<script>
+const questions = [
+"Tôi thích tạo ra những thứ mới, sáng tạo.",
+"Tôi thấy hài lòng khi giúp đỡ người khác.",
+"Tôi quan tâm tới thành tích học tập / nghề nghiệp.",
+"Tôi thích nghiên cứu, phân tích.",
+"Sức khỏe tinh thần & thể chất là ưu tiên.",
+"Tôi thường lãnh đạo hoặc tổ chức nhóm.",
+"Tôi tìm kiếm sự ổn định khi quyết định.",
+"Tôi thích làm việc thủ công hoặc nghệ thuật.",
+"Tôi thích tham gia hoạt động xã hội.",
+"Tôi tò mò về khoa học, học sâu.",
+"Tôi thích thử thách bản thân bằng hoạt động mới.",
+"Tôi muốn xây dựng ý tưởng và biến nó thành hiện thực.",
+"Tôi dành thời gian phát triển kỹ năng chuyên môn.",
+"Tôi bình yên khi hướng nội và tự học.",
+"Tôi muốn công việc mình có ý nghĩa cho xã hội.",
+"Tôi thích thiết kế, lên kế hoạch chi tiết.",
+"Tôi hứng khởi khi thể hiện thẩm mỹ (âm nhạc, mỹ thuật).",
+"Tôi chú trọng cân bằng công việc & sức khỏe.",
+"Tôi thấy hài lòng khi tìm ra bằng chứng cho 1 hiện tượng.",
+"Tôi thích làm việc trực tiếp với con người."
+];
+const maps = [
+{'Creative':1},{'Service':1},{'Career':1},{'Research':1},{'Wellbeing':1},
+{'Leadership':1},{'Career':0.5,'Wellbeing':0.5},{'Creative':1},{'Service':0.7,'Leadership':0.3},
+{'Research':1},{'Creative':0.5,'Career':0.5},{'Leadership':0.8,'Career':0.2},{'Career':1},
+{'Research':0.6,'Wellbeing':0.4},{'Service':1},{'Career':0.6,'Leadership':0.4},{'Creative':1},
+{'Wellbeing':1},{'Research':1},{'Service':1}
+];
+const fields = ['Creative','Service','Career','Research','Wellbeing','Leadership'];
+const qgrid = document.getElementById('qgrid');
+questions.forEach((q,i)=>{
+  const div = document.createElement('div'); div.className='q-item';
+  div.innerHTML = `<label><strong>${i+1}.</strong> ${q}</label><div class="options" id="opts${i}"></div>`;
+  qgrid.appendChild(div);
+  const opts = div.querySelector(`#opts${i}`);
+  for(let v=1;v<=5;v++){
+    const b = document.createElement('div'); b.className='opt'; b.textContent=v; b.dataset.val=v; b.addEventListener('click', ()=>{
+      opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+    });
+    opts.appendChild(b);
+  }
+});
+document.getElementById('submit').addEventListener('click', ()=>{
+  const answers = [];
+  for(let i=0;i<questions.length;i++){
+    const sel = document.querySelector(`#opts${i} .opt.selected`);
+    if(!sel){ alert('Vui lòng trả lời hết các câu hỏi.'); return; }
+    answers.push(parseInt(sel.dataset.val));
+  }
+  const scores = {}; fields.forEach(f=>scores[f]=0);
+  maps.forEach((m,idx)=>{
+    const a = answers[idx];
+    Object.entries(m).forEach(([f,w])=> scores[f]+= a * w );
+  });
+  const maxByField = {}; fields.forEach(f=>{ let s=0; maps.forEach(m=> s += (m[f]||0)*5 ); maxByField[f]=s||1; });
+  const perc = {}; fields.forEach(f=> perc[f] = Math.round((scores[f]/maxByField[f])*100) );
+  const sorted = fields.map(f=>({f, pct:perc[f],score:scores[f]})).sort((a,b)=>b.pct-a.pct);
+  const res = document.getElementById('result'); res.style.display='block';
+  let html = `<h3>Kết quả khám phá</h3><p>Top 3 lĩnh vực (khoảng):</p><ol>`;
+  sorted.slice(0,3).forEach(s=> html+=`<li><strong>${s.f}</strong> — ${s.pct}%</li>`);
+  html += `</ol><div class="chart-box">`;
+  sorted.forEach(s=>{
+    const h = Math.max(20, Math.round(s.pct*1.6));
+    html += `<div class="chart-item"><div class="chart-bar" style="height:${h}px">${s.pct}%</div><div class="chart-label">${s.f}</div></div>`;
+  });
+  html += `</div><p class="muted">Ghi chú: đây là công cụ sàng lọc; kết quả mang tính tham khảo.</p>`;
+  res.innerHTML = html;
+  res.scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('reset').addEventListener('click', ()=>{ document.querySelectorAll('.opt.selected').forEach(e=>e.classList.remove('selected')); document.getElementById('result').style.display='none'; });
+</script></body></html>
